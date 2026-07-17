@@ -94,6 +94,13 @@ Map {
                 return
             }
         }
+
+        for (var fallbackIndex = 0; fallbackIndex < _map.supportedMapTypes.length; fallbackIndex++) {
+            if (_map.supportedMapTypes[fallbackIndex].name === "Bing Hybrid") {
+                _map.activeMapType = _map.supportedMapTypes[fallbackIndex]
+                return
+            }
+        }
     }
 
     on_ActiveVehicleCoordinateChanged: _possiblyCenterToVehiclePosition()

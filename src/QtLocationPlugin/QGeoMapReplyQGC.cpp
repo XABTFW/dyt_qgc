@@ -15,7 +15,6 @@
 #include "QGCMapUrlEngine.h"
 #include "QGeoFileTileCacheQGC.h"
 
-#include <DeviceInfo.h>
 #include <QGCFileDownload.h>
 #include <QGCLoggingCategory.h>
 
@@ -188,11 +187,6 @@ void QGeoTiledMapReplyQGC::_cacheError(QGCMapTask::TaskType type, QStringView er
     Q_UNUSED(errorString);
 
     Q_ASSERT(type == QGCMapTask::taskFetchTile);
-
-    if (!QGCDeviceInfo::isInternetAvailable()) {
-        setError(QGeoTiledMapReply::CommunicationError, tr("Network Not Available"));
-        return;
-    }
 
     _request.setOriginatingObject(this);
 

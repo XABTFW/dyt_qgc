@@ -188,6 +188,10 @@ Item {
             preFlightChecklistLoader.item.open()
         }
 
+        onDisplayPx4Status: {
+            px4StatusPopupComponent.createObject(mainWindow).open()
+        }
+
         property real topEdgeLeftInset:     visible ? y + height : 0
         property real leftEdgeTopInset:     visible ? x + width : 0
         property real leftEdgeCenterInset:  leftEdgeTopInset
@@ -224,5 +228,10 @@ Item {
         id: preFlightChecklistPopup
         FlyViewPreFlightChecklistPopup {
         }
+    }
+
+    Component {
+        id: px4StatusPopupComponent
+        Px4StatusPopup { }
     }
 }

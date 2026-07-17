@@ -17,11 +17,13 @@ ToolStrip {
     id: _root
 
     signal displayPreFlightChecklist
+    signal displayPx4Status
 
     FlyViewToolStripActionList {
         id: flyViewToolStripActionList
 
         onDisplayPreFlightChecklist: _root.displayPreFlightChecklist()
+        onDisplayPx4Status:          _root.displayPx4Status()
     }
 
     model: flyViewToolStripActionList.model

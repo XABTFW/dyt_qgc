@@ -33,11 +33,15 @@ namespace JsonHelper
     QJsonObject _translateRoot(QJsonObject &jsonObject, const QString &translateContext, const QStringList &translateKeys);
     QJsonObject _translateObject(QJsonObject &jsonObject, const QString &translateContext, const QStringList &translateKeys);
     QJsonArray _translateArray(QJsonArray &jsonArray, const QString &translateContext, const QStringList &translateKeys);
+    QString _validatedEnumTranslation(const QJsonObject &jsonObject, const QString &sourceString, const QString &translatedString);
+    QStringList _splitEnumString(const QString &enumString);
 
     constexpr const char *_translateKeysKey = "translateKeys";
     constexpr const char *_arrayIDKeysKey = "_arrayIDKeys";
     constexpr const char *_jsonGroundStationKey = "groundStation";
     constexpr const char *_jsonGroundStationValue = "QGroundControl";
+    constexpr const char *_enumStringsKey = "enumStrings";
+    constexpr const char *_enumValuesKey = "enumValues";
 }
 
 Q_APPLICATION_STATIC(QTranslator, s_jsonTranslator);
@@ -267,6 +271,44 @@ QStringList JsonHelper::_addDefaultLocKeys(QJsonObject &jsonObject)
     return translateKeys.split(",");
 }
 
+QStringList JsonHelper::_splitEnumString(const QString &enumString)
+{
+    QString normalizedString = enumString;
+    (void) normalizedString.replace(QChar(0xFF0C), QLatin1Char(','));
+    (void) normalizedString.replace(QChar(0x3001), QLatin1Char(','));
+
+    QStringList enumList = normalizedString.split(",", Qt::SkipEmptyParts);
+    for (QString &enumValue: enumList) {
+        enumValue = enumValue.trimmed();
+    }
+
+    return enumList;
+}
+
+QString JsonHelper::_validatedEnumTranslation(const QJsonObject &jsonObject, const QString &sourceString, const QString &translatedString)
+{
+    if (!jsonObject[_enumValuesKey].isString()) {
+        return translatedString;
+    }
+
+    const qsizetype enumValueCount = jsonObject[_enumValuesKey].toString().split(",", Qt::SkipEmptyParts).count();
+    if (enumValueCount == 0) {
+        return translatedString;
+    }
+
+    const QStringList translatedEnumStrings = _splitEnumString(translatedString);
+    if (translatedEnumStrings.count() == enumValueCount) {
+        return translatedEnumStrings.join(",");
+    }
+
+    const QStringList sourceEnumStrings = _splitEnumString(sourceString);
+    if (sourceEnumStrings.count() == enumValueCount) {
+        return sourceEnumStrings.join(",");
+    }
+
+    return translatedString;
+}
+
 QJsonObject JsonHelper::_translateObject(QJsonObject &jsonObject, const QString &translateContext, const QStringList &translateKeys)
 {
     for (const QString &key: jsonObject.keys()) {
@@ -290,7 +332,7 @@ QJsonObject JsonHelper::_translateObject(QJsonObject &jsonObject, const QString 
 
             const QString xlatString = translator()->translate(translateContext.toUtf8().constData(), locString.toUtf8().constData(), disambiguation.toUtf8().constData());
             if (!xlatString.isNull()) {
-                jsonObject[key] = xlatString;
+                jsonObject[key] = (key == _enumStringsKey) ? _validatedEnumTranslation(jsonObject, locString, xlatString) : xlatString;
             }
         } else if (jsonObject[key].isArray()) {
             QJsonArray childJsonArray = jsonObject[key].toArray();

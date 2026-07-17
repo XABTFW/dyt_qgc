@@ -16,6 +16,7 @@ ToolStripActionList {
     id: _root
 
     signal displayPreFlightChecklist
+    signal displayPx4Status
 
     model: [
         ToolStripAction {
@@ -58,6 +59,12 @@ ToolStripActionList {
             onTriggered:{
                 yilongdeswarmloader.item.message()
             }
+        },
+        ToolStripAction {
+            text:           qsTr("PX4 状态")
+            iconSource:     "/qmlimages/MAVLinkInspector.svg"
+
+            onTriggered: _root.displayPx4Status()
         }
     ]
 }
